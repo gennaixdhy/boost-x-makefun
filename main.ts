@@ -35,10 +35,15 @@ const posts = (data as { posts: unknown[] }).posts;
 if (posts.length < 1 || posts.length > 4) {
   throw new Error("POSTS.json must name 1 to 4 posts");
 }
-for (const post of posts) {
+const seen = new Set<string>();
+for (const [index, post] of posts.entries()) {
   if (typeof post !== "string" || !/^https:\/\/(x\.com|twitter\.com)\/\S+\/status\/\d+$/.test(post)) {
-    throw new Error(`Invalid post URL in POSTS.json: ${String(post)}`);
+    throw new Error(`Invalid post URL in POSTS.json at index ${index}: ${String(post)}`);
   }
+  if (seen.has(post)) {
+    throw new Error(`Duplicate post URL in POSTS.json at index ${index}: ${post}`);
+  }
+  seen.add(post);
 }
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
